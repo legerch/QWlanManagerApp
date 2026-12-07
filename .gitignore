@@ -2,14 +2,17 @@
 .DS_Store
 
 # IDE Configuration
+.idea/
+.vs/
 .vscode/
-*.user
 *.code-workspace
+*.user
+CMakeUserPresets.json
+
+# Tools cache/generated files
+.cache/
+compile_commands.json
 
 # Binaries
 build/
-
-# Auto generated files
-qwlanapp_global.h
-Info.plist
-infos.rc
+out/

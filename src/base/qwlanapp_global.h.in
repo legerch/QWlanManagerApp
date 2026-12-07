@@ -6,7 +6,7 @@
  *
  * \note
  * Based on <a href="https://github.com/legerch/projects-template">Projects template repository</a>.
- * Template file version: 2025-07-24
+ * Template file version: 2026-12-01
  */
 
 #include <QtGlobal>
@@ -14,16 +14,18 @@
 /**********************************
  * Application informations
  *********************************/
-#define QWLANAPP_INFO_ID     "@PROJECT_NAME@"
-#define QWLANAPP_INFO_NAME   "@PRJ_READABLE_NAME@"
+#define QWLANAPP_INFO_ID         "@PROJECT_NAME@"
+#define QWLANAPP_INFO_NAME       "@PRJ_READABLE_NAME@"
+#define QWLANAPP_INFO_COMPANY    "@PRJ_COMPANY_NAME@"
 
 /**********************************
  * Version management
  *********************************/
 
 /*!
- * \brief Use to perform compilation version comparaisons
+ * \brief Use to perform compilation version comparisons
  * \details
+ * Each version field must be in range [0, 255]. \n
  * For example:
  * \code{.cpp}
  * #if QWLANAPP_VERSION >= QWLANAPP_VERSION_ENCODE(1,0,0)
@@ -33,7 +35,7 @@
  * #endif
  * \endcode
  */
-#define QWLANAPP_VERSION_ENCODE(major, minor, path)    ((major) * 10000 + (minor) * 100 + (patch))
+#define QWLANAPP_VERSION_ENCODE(major, minor, patch)    (((major) << 16) | ((minor) << 8) | (patch))
 
 #define QWLANAPP_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
 #define QWLANAPP_VERSION_MINOR @PROJECT_VERSION_MINOR@
@@ -49,7 +51,7 @@
  * Deprecations warnings
  *********************************/
 #define QWLANAPP_DEPREC              [[deprecated]]          /**< Use to mark a method as deprecated. \n\code{.cpp}QWLANAPP_DEPREC void myOldFct(); \endcode */
-#define QWLANAPP_DEPREC_X(reason)    [[deprecated(reason)]] 	/**< Use to mark a method as deprecated and specify a reason. \n\code{.cpp}QWLANAPP_DEPREC_X("Use myNewFct() instead") void myOldFunc(); \endcode */
+#define QWLANAPP_DEPREC_X(reason)    [[deprecated(reason)]]  /**< Use to mark a method as deprecated and specify a reason. \n\code{.cpp}QWLANAPP_DEPREC_X("Use myNewFct() instead") void myOldFunc(); \endcode */
 
 /**********************************
  * Custom macros used to detect custom
@@ -59,7 +61,7 @@
  * - GCC: https://gcc.gnu.org/onlinedocs/gcc-13.2.0/cpp/_005f_005fhas_005fbuiltin.html
  * - Clang: https://clang.llvm.org/docs/LanguageExtensions.html#has-builtin
  *********************************/
-#if defined(__GNUC__) || defined(__clang__)
+#if defined(__has_builtin)
 #   define QWLANAPP_BUILTIN(x)  __has_builtin(x)
 #else
 #   define QWLANAPP_BUILTIN(x)  0
@@ -103,7 +105,7 @@
  * Qt Compatibility workaround
  *********************************/
 
- #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 #   define QWLANAPP_QTCOMPAT_VARIANT_TYPE(var)    (var.type())
 #else
 #   define QWLANAPP_QTCOMPAT_VARIANT_TYPE(var)    (var.metaType())
