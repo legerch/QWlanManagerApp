@@ -95,7 +95,7 @@ void MainWindow::uiLoadIcons()
 void MainWindow::uiLoadManagerOptions()
 {
     const qwm::WlanOptions opts = m_wlanManager->getOptions();
-    ui->checkBox_managerOptAllowAdminReqs->setChecked(opts & qwm::WOPT_ALLOW_ADMIN_REQUESTS);
+    ui->checkBox_managerOptAllowAdminReqs->setChecked(opts & qwm::WlanOption::WOPT_ALLOW_ADMIN_REQUESTS);
 }
 
 void MainWindow::uiDisplayBoxesInterfaces()
@@ -254,7 +254,7 @@ void MainWindow::uiDisplayInterfaceSelected(const qwm::Interface &interface)
     ui->spinBox_interfaceCacheMaxDelay->setValue(policy.getMaxDelay());
 
     const qwm::IfaceOptions opts = interface.getOptions();
-    ui->checkBox_interfaceOptRequestQueue->setChecked(opts & qwm::IFACE_OPT_REQUEST);
+    ui->checkBox_interfaceOptRequestQueue->setChecked(opts & qwm::IfaceOption::IFACE_OPT_REQUEST);
 }
 
 void MainWindow::uiDisplayInterfaceCurrentNet(const qwm::Network &network)
@@ -547,7 +547,7 @@ void MainWindow::on_checkBox_managerOptAllowAdminReqs_checkStateChanged(const Qt
 {
     /* Set manager options */
     qwm::WlanOptions opts = m_wlanManager->getOptions();
-    opts.setFlag(qwm::WOPT_ALLOW_ADMIN_REQUESTS, arg1);
+    opts.setFlag(qwm::WlanOption::WOPT_ALLOW_ADMIN_REQUESTS, arg1);
 
     m_wlanManager->setOptions(opts);
 
@@ -599,7 +599,7 @@ void MainWindow::on_checkBox_interfaceOptRequestQueue_checkStateChanged(const Qt
 {
     /* Set interface options */
     qwm::IfaceOptions opts = m_selectIface.getOptions();
-    opts.setFlag(qwm::IFACE_OPT_REQUEST, arg1);
+    opts.setFlag(qwm::IfaceOption::IFACE_OPT_REQUEST, arg1);
 
     m_selectIface.setOptions(opts);
 
