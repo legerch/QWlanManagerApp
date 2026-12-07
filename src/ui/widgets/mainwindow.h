@@ -70,7 +70,7 @@ private:
 
     void onManagerSignalQualityChanged(const QUuid &idInterface, uint percent);
 
-private slots:
+private Q_SLOTS:
     void on_checkBox_managerOptAllowAdminReqs_checkStateChanged(const Qt::CheckState &arg1);
 
     void on_btn_permStatusRefresh_clicked();
