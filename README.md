@@ -77,6 +77,11 @@ To update translations files with new strings from sources (existing translation
 ```shell
 cmake --build build --target qwlanmanagerapp_lupdate
 ```
+
+> [!TIP]
+> From **Qt Creator**, no need to know the build folder: open the _Locator_ (`Ctrl+K`), type `cm qwlanmanagerapp_lupdate` (or simply `cm lupdate`) then press `Enter`.  
+> _Qt Linguist_ is available in Qt installation folder: `<qt-install>/<qt-version>/<compiler>/bin/linguist` (no shortcut is created by Qt installer).
+
 Then open updated `.ts` files with _Qt Linguist_ to translate new strings.
 
 To add a new language, add it to `PROJECT_TRANSLATIONS_LANGUAGES` list in `src/CMakeLists.txt`, then run command above: associated `.ts` file will be created.
