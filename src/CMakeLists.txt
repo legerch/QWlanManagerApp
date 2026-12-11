@@ -1,26 +1,39 @@
 # CMakeLists file based on project template repository: https://github.com/legerch/projects-template
-## Template file version: 2025-08-20
+## Template file version: 2026-12-07
 
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.28)
 
 # Set project properties
-set(PRJ_COMPANY_ID          legerch)
+## Project main informations
+set(PRJ_COMPANY_ID          legerch)                # Only letters and digits allowed (no "-" or "_")
 set(PRJ_COMPANY_NAME        "Leger Charlie")
-set(PRJ_ID                  qwlanmanagerapp)
+set(PRJ_ID                  qwlanmanagerapp)        # Only letters and digits allowed (no "-" or "_")
 set(PRJ_READABLE_NAME       "QWlan App")
 set(PRJ_VERSION_SEMANTIC    0.0.1)
+set(PRJ_IS_LIBRARY          0)
 set(PRJ_DESCRIPTION         "Allow to perform wlan operations.")
 set(PRJ_LICENSE             "MIT")
-set(PRJ_COPYRIGHT           "Copyright (c) 2025 ${PRJ_COMPANY_NAME} (${PRJ_LICENSE} License)")
+set(PRJ_COPYRIGHT_YEAR      2025)                   # Year of first publication (current year is automatically appended)
 set(PRJ_HOMEPAGE_URL        "https://github.com/legerch/QWlanManagerApp")
 set(PRJ_ICON_NAME           "wifi-router")
 
+## Project copyright informations: "YEAR" or "YEAR-CURRENTYEAR"
+string(TIMESTAMP PRJ_YEAR_CURRENT "%Y")
+if(PRJ_YEAR_CURRENT GREATER PRJ_COPYRIGHT_YEAR)
+    set(PRJ_COPYRIGHT_YEARS "${PRJ_COPYRIGHT_YEAR}-${PRJ_YEAR_CURRENT}")
+else()
+    set(PRJ_COPYRIGHT_YEARS "${PRJ_COPYRIGHT_YEAR}")
+endif()
+set(PRJ_COPYRIGHT "Copyright (c) ${PRJ_COPYRIGHT_YEARS} ${PRJ_COMPANY_NAME} (${PRJ_LICENSE} License)")
+
+## Project supported versions
 set(PROJECT_NAME ${PRJ_ID})
-set(PROJECT_VERSION_CPP_MIN 17)
+set(PROJECT_VERSION_MIN_CPP 20)         # Designated initializers are used
+set(PROJECT_VERSION_MIN_QT5 "5.15")     # Minimum supported Qt5 version
+set(PROJECT_VERSION_MIN_QT6 "6.8")      # Minimum supported Qt6 version
 
 # Set project configuration
 ## Generic properties
-set(CMAKE_INCLUDE_CURRENT_DIR ON)
 project(${PROJECT_NAME}
     LANGUAGES       CXX
     VERSION         "${PRJ_VERSION_SEMANTIC}"
@@ -34,36 +47,31 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
 # Define project options
-# Example: option(APPNAME_BUILD_TESTS "Use to enable/disable build of unit-tests." ON)
-option(APPNAME_USE_QML "Enable to use QML instead of Widgets." OFF)
+# Example: option(QWLANAPP_BUILD_TESTS "Use to enable/disable build of unit-tests." ON)
 
 # Manage global compiler options
 ## For MSVC: force to read source code as UTF-8 file (already default behaviour on GCC/Clang)
 add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/utf-8>")
 
-# Set C++ standard to use
-if(DEFINED CMAKE_CXX_STANDARD)
-    if(${CMAKE_CXX_STANDARD} LESS ${PROJECT_VERSION_CPP_MIN})
-        message(FATAL_ERROR "Project ${PROJECT_NAME} require at least C++ standard ${PROJECT_VERSION_CPP_MIN}")
-    endif()
-endif()
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-message(STATUS "Project \"${PROJECT_NAME}\" compiled with C++ standard ${CMAKE_CXX_STANDARD}")
+# Set minimum C++ standard required (enforced on target via "target_compile_features()")
+message(STATUS "Project \"${PROJECT_NAME}\" will use at least C++ standard ${PROJECT_VERSION_MIN_CPP}")
 
 # Set needed packages
 ## Qt packages
-set(PROJECT_QT_PACKAGES
+find_package(QT NAMES Qt6 Qt5 REQUIRED)     # Load Qt CMake specific cfg (set ${QT_VERSION_MAJOR})
+set(PROJECT_QT_COMPONENTS
     Core
+    Gui
     Widgets
 )
 
-find_package(QT NAMES Qt6 Qt5 COMPONENTS ${PROJECT_QT_PACKAGES} REQUIRED)
-find_package(Qt${QT_VERSION_MAJOR} COMPONENTS ${PROJECT_QT_PACKAGES} REQUIRED)
+set(PROJECT_VERSION_MIN_QT ${PROJECT_VERSION_MIN_QT${QT_VERSION_MAJOR}})
+find_package(Qt${QT_VERSION_MAJOR} ${PROJECT_VERSION_MIN_QT} COMPONENTS ${PROJECT_QT_COMPONENTS} REQUIRED)
 
-list(TRANSFORM PROJECT_QT_PACKAGES PREPEND "Qt${QT_VERSION_MAJOR}::")
+list(TRANSFORM PROJECT_QT_COMPONENTS PREPEND "Qt${QT_VERSION_MAJOR}::" OUTPUT_VARIABLE PROJECT_QT_PACKAGES)
 
-if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    qt_standard_project_setup(REQUIRES 6.8)
+if(QT_VERSION_MAJOR GREATER_EQUAL 6)
+    qt_standard_project_setup(REQUIRES ${PROJECT_VERSION_MIN_QT6})
 endif()
 
 ## Other library packages
@@ -71,14 +79,17 @@ endif()
 
 # Defines useful path variables for easier CMake configuration
 set(PROJECT_DIR_ROOT                    "${PROJECT_SOURCE_DIR}")
-set(PROJECT_DIR_BASE                    "${PROJECT_DIR_ROOT}/base")
-set(PROJECT_DIR_META                    "${PROJECT_DIR_ROOT}/metadata")
 set(PROJECT_DIR_LOGO                    "${PROJECT_DIR_ROOT}/assets/logos")
+set(PROJECT_DIR_TRANSLATIONS_RELATIVE   "i18n")                                                         # Used for translations sources (".ts") and ressources (".qm") paths
+set(PROJECT_DIR_TRANSLATIONS            "${PROJECT_DIR_ROOT}/${PROJECT_DIR_TRANSLATIONS_RELATIVE}")
+set(PROJECT_DIR_TRANSLATIONS_RES        "/${PROJECT_DIR_TRANSLATIONS_RELATIVE}")                        # Ressources prefix of embedded ".qm" files (provided to sources)
+set(PROJECT_DIR_GENERATED               "${CMAKE_CURRENT_BINARY_DIR}")                                  # Files generated by CMake (never write into source tree)
 
-set(PROJECT_FILE_GLOBAL                 "${PROJECT_DIR_BASE}/qwlanapp_global.h")
+## Generated files: use relative paths, "configure_file()" will read "<file>.in" from source dir and write "<file>" into build dir
+set(PROJECT_FILE_GLOBAL                 "base/qwlanapp_global.h")
 
-set(PROJECT_FILE_OS_METADATA_WINDOWS    "${PROJECT_DIR_META}/windows/infos.rc")
-set(PROJECT_FILE_OS_METADATA_MACOS      "${PROJECT_DIR_META}/macos/Info.plist")
+set(PROJECT_FILE_OS_METADATA_WINDOWS    "metadata/windows/infos.rc")
+set(PROJECT_FILE_OS_METADATA_MACOS      "metadata/macos/Info.plist")
 
 set(PRJ_ICON                            "${PROJECT_DIR_LOGO}/${PRJ_ICON_NAME}")
 
@@ -92,10 +103,9 @@ configure_file("${PROJECT_FILE_GLOBAL}.in" "${PROJECT_FILE_GLOBAL}")
 ## Set application compilation definitions
 set(PROJECT_DEFS_PRIV
     "QT_MESSAGELOGCONTEXT"
-)
+    "QT_NO_KEYWORDS"                                                    # Use "Q_SIGNALS/Q_SLOTS/Q_EMIT" instead of "signals/slots/emit" macros (avoid conflicts with other libraries, public headers usable by any project)
 
-set(PROJECT_DEFS_PUB
-
+    "QWLANAPP_TRANSLATIONS_PATH=\":${PROJECT_DIR_TRANSLATIONS_RES}\""   # Ressources path of translations
 )
 
 ## Set library linking
@@ -109,19 +119,23 @@ set(PROJECT_LINKING_LIB
     ${PROJECT_QT_PACKAGES}
 
     qlogger
-    qwlanmanager
-    toolboxqt
+    qwlanmanager::qwlanmanager
+    toolboxqt::toolboxqt
 )
 
 ## Set application files
 set(PROJECT_HEADERS
+    base/apppaths.h
+
     ui/widgets/mainwindow.h
     ui/widgets/menu/menubar.h
 )
 
 set(PROJECT_SOURCES
     main.cpp
-    
+
+    base/apppaths.cpp
+
     ui/widgets/mainwindow.cpp
     ui/widgets/menu/menubar.cpp
 )
@@ -134,79 +148,139 @@ set(PROJECT_RESSOURCES
     ressources.qrc
 )
 
-set(PROJECT_UI_QML
-
-)
-
-### Manage QML files according to Qt version
-if(APPNAME_USE_QML)
-    set(PROJECT_DEFS_PRIV ${PROJECT_DEFS_PRIV}
-        APPNAME_USE_QML
-    )
-
-    if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-        list(TRANSFORM PROJECT_UI_QML PREPEND "ui/qml/qt6/")
-    else()
-        set(PROJECT_RESSOURCES ${PROJECT_RESSOURCES} ui/qml/qt5/qml.qrc)
-    endif()
-endif()
-
 # Manage platform differences
 ## Refer to: https://cmake.org/cmake/help/latest/variable/CMAKE_SYSTEM_NAME.html
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
-    set(PROJECT_DEFS_PUB ${PROJECT_DEFS_PUB}
+    set(PROJECT_DEFS_PRIV ${PROJECT_DEFS_PRIV}
         "NOMINMAX"  # Needed because Windows define macros "min/max", better to not defined those and use "std::min/std::max" instead
         "WIN32_LEAN_AND_MEAN=1"
     )
 
     set(PROJECT_RESSOURCES ${PROJECT_RESSOURCES}
-        ${PROJECT_FILE_OS_METADATA_WINDOWS}
+        ${PROJECT_DIR_GENERATED}/${PROJECT_FILE_OS_METADATA_WINDOWS}
+    )
+
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    ## Application icon: must be copied inside bundle "Resources" folder (referenced by "CFBundleIconFile" in "Info.plist")
+    set(PROJECT_FILE_ICON_MACOS "${PRJ_ICON}.icns")
+    set_source_files_properties(${PROJECT_FILE_ICON_MACOS} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
+
+    set(PROJECT_RESSOURCES ${PROJECT_RESSOURCES}
+        ${PROJECT_FILE_ICON_MACOS}
     )
 endif()
 
 # Manage options
-## Example: if(APPNAME_USE_CUSTOM_BEHAVIOUR)
+## Example: if(QWLANAPP_USE_CUSTOM_BEHAVIOUR)
 
 # Add files to the application
-set(PROJECT_FILES ${PROJECT_FILE_GLOBAL} ${PROJECT_HEADERS} ${PROJECT_SOURCES} ${PROJECT_UI_WIDGETS} ${PROJECT_RESSOURCES})
+set(PROJECT_FILES ${PROJECT_DIR_GENERATED}/${PROJECT_FILE_GLOBAL} ${PROJECT_HEADERS} ${PROJECT_SOURCES} ${PROJECT_UI_WIDGETS} ${PROJECT_RESSOURCES})
 
-if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
+if(QT_VERSION_MAJOR GREATER_EQUAL 6)
     qt_add_executable(${PROJECT_NAME} ${PROJECT_FILES})
-
-    if(APPNAME_USE_QML)
-        qt_add_qml_module(${PROJECT_NAME}
-            URI         ${PROJECT_NAME}
-            VERSION     1.0
-            QML_FILES   ${PROJECT_UI_QML}
-        )
-    endif()
-    
 else()
     add_executable(${PROJECT_NAME} ${PROJECT_FILES})
 endif()
 
+# Set minimum C++ standard required
+target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_${PROJECT_VERSION_MIN_CPP})
+set_target_properties(${PROJECT_NAME} PROPERTIES CXX_EXTENSIONS OFF)    # Use standard C++ only ("-std=c++17" instead of "-std=gnu++17" on GCC/Clang)
+
 # Link needed libraries
-target_link_directories(${PROJECT_NAME} PUBLIC ${PROJECT_LINKING_DIR})
-target_link_libraries(${PROJECT_NAME} LINK_PUBLIC ${PROJECT_LINKING_LIB})
+target_link_directories(${PROJECT_NAME} PRIVATE ${PROJECT_LINKING_DIR})
+target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_LINKING_LIB})
 
 # Specify compiler options
 target_compile_options(${PROJECT_NAME} PRIVATE
-    $<$<CXX_COMPILER_ID:GNU>:-Wall -Wextra -Werror=return-type -Wshadow -Wlogical-op -Wduplicated-cond -Wduplicated-branches>
-    $<$<CXX_COMPILER_ID:Clang>:-Wall -Wextra -Werror=return-type -Wshadow -Wlogical-op -Wduplicated-cond -Wduplicated-branches>
-    $<$<CXX_COMPILER_ID:AppleClang>:-Wall -Wextra -Werror=return-type -Wshadow>
-    $<$<CXX_COMPILER_ID:MSVC>:/W4 /wd4251>
+    ## GCC
+    $<$<CXX_COMPILER_ID:GNU>:
+        -Wall                           # Enable most common warnings
+        -Wextra                         # Enable additional warnings (unused parameters, etc...)
+        -Werror=return-type             # Missing "return" in a non-void function is an error (undefined behaviour otherwise)
+        -Wshadow                        # Warn when a variable hides another one (local, member, global)
+        -Wlogical-op                    # Warn about suspicious logical operations (like "a == 1 && a == 1")
+        -Wduplicated-cond               # Warn about same condition used multiple times in an "if/else if" chain
+        -Wduplicated-branches           # Warn when "if" and "else" branches are identical
+    >
+
+    ## Clang/AppleClang
+    $<$<CXX_COMPILER_ID:Clang,AppleClang>:
+        -Wall                           # Enable most common warnings
+        -Wextra                         # Enable additional warnings (unused parameters, etc...)
+        -Werror=return-type             # Missing "return" in a non-void function is an error (undefined behaviour otherwise)
+        -Wshadow                        # Warn when a variable hides another one (local, member, global)
+        -Werror=unguarded-availability  # Using an API newer than deployment target check is an error (crash on older systems otherwise)
+    >
+
+    ## MSVC
+    $<$<CXX_COMPILER_ID:MSVC>:
+        /W4                             # High warning level (equivalent of "-Wall -Wextra")
+        /we4715                         # C4715 warning "not all control paths return a value" is an error (same as "-Werror=return-type")
+        /wd4251                         # Disable C4251 warning: "class needs to have dll-interface" (noise when exported classes use STL/Qt members)
+        /permissive-                    # Standard conformance mode: reject invalid code accepted by MSVC by default
+        /Zc:__cplusplus                 # "__cplusplus" macro reports the real C++ standard used (always "199711L" otherwise)
+    >
 )
 
 # Compile needed definitions
 ## Application related
-target_compile_definitions(${PROJECT_NAME} PUBLIC ${PROJECT_DEFS_PUB})
 target_compile_definitions(${PROJECT_NAME} PRIVATE ${PROJECT_DEFS_PRIV})
+
+## Metadata related
+### Windows: provide real binary file name (including debug postfix) to resource compiler
+target_compile_definitions(${PROJECT_NAME} PRIVATE "$<$<COMPILE_LANGUAGE:RC>:PRJ_FILE_NAME=\"$<TARGET_FILE_NAME:${PROJECT_NAME}>\">")
+
+# Specify include directories
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${PROJECT_DIR_ROOT}         # Allow to include files relative to application root folder (example: "ui/widgets/menu/menubar.h")
+    ${PROJECT_DIR_GENERATED}    # Generated files (example: "base/qwlanapp_global.h")
+)
+
+# Manage translations
+## Translated languages (source language is english): one ".ts" file per language in "PROJECT_DIR_TRANSLATIONS" folder, named "<PRJ_ID>_<language>.ts"
+set(PROJECT_TRANSLATIONS_LANGUAGES
+    en      # Its translation file is empty but needed to select english when user prefers it over other supported languages (source strings will be used)
+    fr
+)
+list(TRANSFORM PROJECT_TRANSLATIONS_LANGUAGES REPLACE "(.+)" "${PROJECT_DIR_TRANSLATIONS}/${PROJECT_NAME}_\\1.ts" OUTPUT_VARIABLE PROJECT_TRANSLATIONS_TS)
+
+## Load tools used to manage translations
+### ".ts" files are updated from sources (existing translations are kept) only on explicit call: "cmake --build build --target <PRJ_ID>_lupdate"
+### ".qm" files are generated during build (only when ".ts" files are modified) and embedded into application ressources
+find_package(Qt${QT_VERSION_MAJOR} ${PROJECT_VERSION_MIN_QT} COMPONENTS LinguistTools REQUIRED)
+
+if(QT_VERSION_MAJOR GREATER_EQUAL 6)
+    qt_add_translations(${PROJECT_NAME}
+        TS_FILES        ${PROJECT_TRANSLATIONS_TS}
+        RESOURCE_PREFIX "${PROJECT_DIR_TRANSLATIONS_RES}"
+    )
+
+else()
+    ### Qt5: no all-in-one function, ".qm" files are generated then embedded via a generated ressources file
+    qt5_add_translation(PROJECT_TRANSLATIONS_QM ${PROJECT_TRANSLATIONS_TS})
+
+    set(PROJECT_TRANSLATIONS_QRC "${PROJECT_DIR_GENERATED}/i18n.qrc")
+    set(_qrc_content "<RCC>\n    <qresource prefix=\"${PROJECT_DIR_TRANSLATIONS_RES}\">\n")
+    foreach(_qm_file IN LISTS PROJECT_TRANSLATIONS_QM)
+        get_filename_component(_qm_name "${_qm_file}" NAME)
+        string(APPEND _qrc_content "        <file alias=\"${_qm_name}\">${_qm_file}</file>\n")
+    endforeach()
+    string(APPEND _qrc_content "    </qresource>\n</RCC>\n")
+    file(CONFIGURE OUTPUT "${PROJECT_TRANSLATIONS_QRC}" CONTENT "${_qrc_content}" @ONLY)    # Only written when content changes (avoid useless rebuilds)
+
+    target_sources(${PROJECT_NAME} PRIVATE ${PROJECT_TRANSLATIONS_QM} ${PROJECT_TRANSLATIONS_QRC})
+
+    ### Qt5: same target name than Qt6 to update ".ts" files
+    add_custom_target(${PROJECT_NAME}_lupdate
+        COMMAND Qt5::lupdate "${PROJECT_DIR_ROOT}" -ts ${PROJECT_TRANSLATIONS_TS}
+        WORKING_DIRECTORY "${PROJECT_DIR_ROOT}"
+        VERBATIM
+    )
+endif()
 
 # Set properties of application
 set_target_properties(${PROJECT_NAME} PROPERTIES
-    VERSION                     ${PROJECT_VERSION}
-    SOVERSION                   ${PROJECT_VERSION_MAJOR}
     MACOSX_BUNDLE               TRUE
-    MACOSX_BUNDLE_INFO_PLIST    ${PROJECT_FILE_OS_METADATA_MACOS}
+    MACOSX_BUNDLE_INFO_PLIST    ${PROJECT_DIR_GENERATED}/${PROJECT_FILE_OS_METADATA_MACOS}
     WIN32_EXECUTABLE            TRUE
 )

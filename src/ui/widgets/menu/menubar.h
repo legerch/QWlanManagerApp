@@ -13,9 +13,12 @@ public:
 private:
     void initMenus();
 
+    void initMenuOpen();
     void initMenuHelp();
 
 private:
+    void openDirectory(const QString &dirPath);
+
     void showHelpAbout();
     void showHelpAboutQt();
 };

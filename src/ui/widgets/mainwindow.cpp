@@ -68,7 +68,7 @@ void MainWindow::uiInit()
 void MainWindow::uiInitTitle()
 {
     const QString title = QString("%1 - v%2 - Qt %3").arg(
-        qApp->applicationName(),
+        qApp->applicationDisplayName(),
         qApp->applicationVersion(),
         qVersion()
     );
@@ -109,8 +109,8 @@ void MainWindow::uiDisplayBoxesInterfaces()
     QButtonGroup *btnGroup = new QButtonGroup(this);
 
     const QString patternMain = QString("%1 - %2 (%3)");
-    const QString patternDetails = QString("UUID: %1\n"
-                                           "HW address: %2");
+    const QString patternDetails = tr("UUID: %1\n"
+                                      "HW address: %2");
 
     /* Display each interface */
     int index = 0;
@@ -217,10 +217,10 @@ void MainWindow::uiDisplayBoxesNetworks()
 void MainWindow::uiSetInfosBtnNetwork(QAbstractButton *btn, int index, const qwm::Network &network, bool isCurrent)
 {
     /* Define strings patterns */
-    static const QString patternMain = QString("%1 - %2 (%3 %)");
-    static const QString patternDetails = QString("Is current network: %1\n"
-                                                  "Profile: %2\n"
-                                                  "Auth algorithm: %3 (%4)");
+    const QString patternMain = QString("%1 - %2 (%3 %)");
+    const QString patternDetails = tr("Is current network: %1\n"
+                                      "Profile: %2\n"
+                                      "Auth algorithm: %3 (%4)");
 
     /* Verify data validity */
     if(!btn){
@@ -234,8 +234,8 @@ void MainWindow::uiSetInfosBtnNetwork(QAbstractButton *btn, int index, const qwm
                             .arg(network.getSignalQuality());
 
     const QString profileName = network.getProfileName();
-    const QString tooltip = patternDetails.arg(isCurrent ? "Yes" : "No",
-                                               profileName.isEmpty() ? "none" : profileName,
+    const QString tooltip = patternDetails.arg(isCurrent ? tr("Yes") : tr("No"),
+                                               profileName.isEmpty() ? tr("none") : profileName,
                                                qwm::authAlgoToString(network.getAuthAlgo()),
                                                qwm::cipherAlgoToString(network.getCipherAlgo())
     );
@@ -259,7 +259,7 @@ void MainWindow::uiDisplayInterfaceSelected(const qwm::Interface &interface)
 
 void MainWindow::uiDisplayInterfaceCurrentNet(const qwm::Network &network)
 {
-    QString string = QString("none");
+    QString string = tr("none");
     if(network.isValid()){
         string = QString("%1 (%2 %)").arg(network.getSsid(), QString::number(network.getSignalQuality()));
     }
@@ -295,8 +295,8 @@ void MainWindow::uiDisplayMsgErrors(const QString &errors)
 
 QString MainWindow::uiAskNetworkPassword(const QString &ssid)
 {
-    const QString title = "Network connection";
-    const QString txt = QString("Network '%1' passkey:").arg(ssid);
+    const QString title = tr("Network connection");
+    const QString txt = tr("Network '%1' passkey:").arg(ssid);
 
     return QInputDialog::getText(this, title, txt, QLineEdit::Normal);
 }
@@ -326,7 +326,7 @@ void MainWindow::uiRefreshPermission()
 
 void MainWindow::uiDisplayPopupError(const QString &err)
 {
-    QMessageBox::critical(this, "Error", err);
+    QMessageBox::critical(this, tr("Error"), err);
     qCritical() << err;
 }
 
