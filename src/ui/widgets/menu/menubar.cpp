@@ -30,12 +30,16 @@ void MenuBar::initMenuOpen()
     QMenu *menu = new QMenu(tr("Open"), this);
 
     /* Create all "open" actions */
-    QAction *openDirData = menu->addAction(tr("Data directory"));
+    QAction *openDirDataUser = menu->addAction(tr("User data directory"));
+    QAction *openDirDataShared = menu->addAction(tr("Shared data directory"));
     QAction *openDirLogs = menu->addAction(tr("Logs directory"));
 
     /* Associate actions to slots */
-    QObject::connect(openDirData, &QAction::triggered, this, [this](){
-        openDirectory(AppPaths::dirAppData());
+    QObject::connect(openDirDataUser, &QAction::triggered, this, [this](){
+        openDirectory(AppPaths::dirDataUser());
+    });
+    QObject::connect(openDirDataShared, &QAction::triggered, this, [this](){
+        openDirectory(AppPaths::dirDataSharedWritable());
     });
     QObject::connect(openDirLogs, &QAction::triggered, this, [this](){
         openDirectory(AppPaths::dirLogs());

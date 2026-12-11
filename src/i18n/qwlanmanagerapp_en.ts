@@ -168,42 +168,80 @@ Auth algorithm: %3 (%4)</source>
 <context>
     <name>MenuBar</name>
     <message>
-        <location filename="../ui/widgets/menu/menubar.cpp" line="24"/>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="30"/>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="33"/>
+        <source>User data directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="34"/>
+        <source>Shared data directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="35"/>
+        <source>Logs directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="55"/>
         <source>Help</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/menu/menubar.cpp" line="27"/>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="58"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/menu/menubar.cpp" line="28"/>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="59"/>
         <source>About Qt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/menu/menubar.cpp" line="46"/>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="82"/>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="89"/>
+        <source>Open directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="82"/>
+        <source>This path doesn&apos;t exist:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="89"/>
+        <source>Unable to open directory:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="101"/>
         <source>This application is used to manage networks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/menu/menubar.cpp" line="64"/>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="119"/>
         <source>Icons</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/menu/menubar.cpp" line="66"/>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="121"/>
         <source>Main logo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/menu/menubar.cpp" line="67"/>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="122"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../ui/widgets/menu/menubar.cpp" line="68"/>
+        <location filename="../ui/widgets/menu/menubar.cpp" line="123"/>
         <source>Edit</source>
         <translation type="unfinished"></translation>
     </message>

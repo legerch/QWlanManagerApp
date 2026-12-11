@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QDir>
 #include <QIcon>
 #include <QLocale>
 #include <QStyleHints>
@@ -104,7 +105,8 @@ int main(int argc, char *argv[])
 
     /* Initialize logs */
     configureLogs();
-    qInfo("Application %s is started [version: %s]", QWLANAPP_INFO_NAME, QWLANAPP_VERSION_STR);
+    qInfo("Application '%s' is started [version: %s]", QWLANAPP_INFO_NAME, QWLANAPP_VERSION_STR);
+    qInfo("Application user data are stored into directory [path: %s]", qUtf8Printable(QDir::toNativeSeparators(AppPaths::dirDataUser())));
 
     /* Create application */
     QApplication app(argc, argv);
@@ -121,7 +123,7 @@ int main(int argc, char *argv[])
 
     /* Start the application */
     const int exitCode = app.exec();
-    qInfo("Application %s is stopped [exit code: %d]", QWLANAPP_INFO_NAME, exitCode);
+    qInfo("Application '%s' is stopped [exit code: %d]", QWLANAPP_INFO_NAME, exitCode);
 
     return exitCode;
 }

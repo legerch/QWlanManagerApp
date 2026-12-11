@@ -6,7 +6,7 @@
  *
  * \note
  * Based on <a href="https://github.com/legerch/projects-template">Projects template repository</a>.
- * Template file version: 2026-12-07
+ * Template file version: 2026-12-11
  */
 
 #include <QtGlobal>
@@ -43,6 +43,13 @@
 #define QWLANAPP_VERSION_PATCH @PROJECT_VERSION_PATCH@
 #define QWLANAPP_VERSION       QWLANAPP_VERSION_ENCODE(QWLANAPP_VERSION_MAJOR, QWLANAPP_VERSION_MINOR, QWLANAPP_VERSION_PATCH)
 #define QWLANAPP_VERSION_STR   "@PROJECT_VERSION@"
+
+/**********************************
+ * Operating system detection
+ *********************************/
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#   define QWLANAPP_OS_LINUX_ONLY    /**< Defined only on Linux desktop distributions (Ubuntu, Fedora, Arch, etc...), Android also defines "Q_OS_LINUX" */
+#endif
 
 /*!
  * \cond INTERNAL
