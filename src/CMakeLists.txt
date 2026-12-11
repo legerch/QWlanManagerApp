@@ -120,7 +120,7 @@ set(PROJECT_LINKING_LIB
 
     qlogger
     qwlanmanager::qwlanmanager
-    toolboxqt
+    toolboxqt::toolboxqt
 )
 
 ## Set application files
